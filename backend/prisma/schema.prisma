@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+// ---------------------------------------------
+// Database Models (Tables)
+// ---------------------------------------------
+
+enum Role {
+  Admin
+  Cashier
+  InventoryManager
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  name          String
+  email         String   @unique
+  password_hash String
+  role          Role     @default(Cashier)
+  createdAt     DateTime @default(now())
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[] // Defines a one-to-many relationship with Products
+}
+
+model Product {
+  id            Int       @id @default(autoincrement())
+  name          String
+  barcode       String    @unique
+  buying_price  Decimal   @db.Decimal(10, 2)
+  selling_price Decimal   @db.Decimal(10, 2)
+  quantity      Int       @default(0)
+  createdAt     DateTime  @default(now())
+  
+  // Relations
+  categoryId    Int?
+  category      Category? @relation(fields: [categoryId], references: [id])
+}
